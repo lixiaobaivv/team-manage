@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse
 from starlette.middleware.sessions import SessionMiddleware
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 import logging
 from pathlib import Path
 from datetime import datetime
@@ -64,6 +65,9 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
+
+# 信任反向代理传递的协议头，避免在 HTTPS 反代场景下生成 http:// 资源链接
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 
 # 全局异常处理
 @app.exception_handler(StarletteHTTPException)
